@@ -6,6 +6,7 @@ import * as fsService from './fs-service';
 import { uploadFileBlock } from './file-attachments';
 import { waitForApproval } from './command-approvals';
 import { SKILLS_STORE } from './skills';
+import { decodeOutput } from './decode-output';
 
 type Emit = (e: ChatStreamEvent) => void;
 
@@ -52,12 +53,15 @@ function runCommand(command: string, cwd: string): Promise<string> {
       env: { ...process.env, PYTHONUTF8: '1', PYTHONIOENCODING: 'utf-8' }
     });
 
-    let output = '';
-    child.stdout.on('data', (chunk) => (output += chunk));
-    child.stderr.on('data', (chunk) => (output += chunk));
+    // Collect raw bytes: cmd's built-ins write in the OEM code page, so the
+    // output can't be decoded as UTF-8 chunk by chunk.
+    const chunks: Buffer[] = [];
+    child.stdout.on('data', (chunk: Buffer) => chunks.push(chunk));
+    child.stderr.on('data', (chunk: Buffer) => chunks.push(chunk));
 
     child.on('error', (err) => resolve(`Failed to run command: ${err.message}`));
     child.on('close', (code) => {
+      const output = decodeOutput(Buffer.concat(chunks));
       const text = output.slice(0, OUTPUT_LIMIT) || '(no output)';
       resolve(`Exit code: ${code}\n\n${text}`);
     });
