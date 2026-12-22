@@ -7,7 +7,10 @@
 A Windows desktop file browser with a built-in Claude agent.
 Select a file or folder and ask about it in the chat panel: the agent sees what you selected, uses tools to inspect it, and can be extended at runtime with **Agent Skills** (`SKILL.md` folders).
 
-<!-- DEMO: drag a 20–40s screen recording here on github.com (select a folder → ask about it → the agent calls tools → approve a command) -->
+<p align="center">
+  <img src="docs/demo.gif" alt="File Browser Agent demo: asking about a CSV file and approving a dir command" width="900">
+</p>
+<p align="center"><sub>Demo with Hebrew and English subtitles · <a href="docs/demo.webm">sharper video (webm)</a></sub></p>
 
 ## Features
 
